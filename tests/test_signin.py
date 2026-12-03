@@ -112,6 +112,10 @@ def main():
 
     with tempfile.TemporaryDirectory() as folder_name, contextlib.ExitStack() as stack:
         folder = Path(folder_name)
+        from src.index_integrity import source_snapshot, publish_snapshot
+        (folder / 'data/docs').mkdir(parents=True)
+        publish_snapshot(folder, source_snapshot(folder))
+        stack.enter_context(mock.patch.object(retrieval, 'workspace_path', side_effect=lambda p: folder / p))
         key_path = folder / "keys" / "token_key.txt"
         audit_file = folder / "audit.jsonl"
         # Everything below happens in a temporary folder: the real key and the real log are never touched.
@@ -138,9 +142,10 @@ def main():
         header_text, payload_text, _ = token.split(".")
         payload = json.loads(unb64(payload_text))
         assert json.loads(unb64(header_text)) == {"alg": "HS256", "typ": "JWT"}
-        assert set(payload) == {"sub", "iat", "exp"}, "the payload carries identity and timing only"
+        assert set(payload) == {"sub", "iat", "exp", "jti"}, "the payload must not carry permissions"
+        assert len(payload['jti']) == 32 and all(c in '0123456789abcdef' for c in payload['jti'])
         assert payload["exp"] - payload["iat"] == 600
-        print("Issuer check passed: key created, token valid, payload has only sub, iat and exp.")
+        print("Issuer check passed: key created, token valid, payload has identity, timing and a random session ID.")
 
         # 2. The issuer never replaces a key, refuses bad requests, and never prints a token for them.
         key_before = key_path.read_bytes()

@@ -9,6 +9,7 @@ CHAT_MODEL = "qwen3.5:4b"
 REFUSAL = "I couldn't find that in the documents available to you."
 NOT_FOUND_MARKER = "NOT_FOUND"
 MAX_ANSWER_CHARS = 3500
+MAX_SELECTION_ATTEMPTS = 2
 MODEL_CLIENT = ollama.Client(host="http://127.0.0.1:11434", timeout=120)
 SELECTION_SCHEMA = {
     "type": "object", "additionalProperties": False,
@@ -95,17 +96,29 @@ def render_selection(raw, chunks):
 
 def run_pipeline(client, user, question):
     chunks = []
+    selection_failures = []
+    attempts = 0
     try:
         chunks = retrieve(client, user, question, limit=4)
         if not chunks:
             return {"answer": REFUSAL, "sources": [], "status": "no_chunks"}, chunks
-        raw = generate_answer(build_messages(question, chunks, user))
-        answer, sources = render_selection(raw, chunks)
+        messages = build_messages(question, chunks, user)
+        for attempts in range(1, MAX_SELECTION_ATTEMPTS + 1):
+            try:
+                raw = generate_answer(messages)
+                answer, sources = render_selection(raw, chunks)
+                break
+            except (ValueError, TypeError) as error:
+                selection_failures.append(type(error).__name__)
+                if attempts == MAX_SELECTION_ATTEMPTS:
+                    raise
         return {"answer": answer, "sources": sources,
-                "status": "answered" if sources else "not_found"}, chunks
+                "status": "answered" if sources else "not_found",
+                "selection_attempts": attempts, "selection_failures": selection_failures}, chunks
     except Exception as error:
         return {"answer": REFUSAL, "sources": [],
-                "status": "error: " + type(error).__name__}, chunks
+                "status": "error: " + type(error).__name__,
+                "selection_attempts": attempts, "selection_failures": selection_failures}, chunks
 
 
 def answer_question(client, user, question, user_id=None):
@@ -114,6 +127,8 @@ def answer_question(client, user, question, user_id=None):
         "user_id": user["user_id"] if user else user_id, "known_user": user is not None,
         "question": question[:500], "status": result["status"],
         "retrieved": [chunk["chunk_id"] for chunk in chunks], "cited": result["sources"],
+        "selection_attempts": result.get("selection_attempts", 0),
+        "selection_failures": result.get("selection_failures", []),
     }
     try:
         write_audit_entry(entry)

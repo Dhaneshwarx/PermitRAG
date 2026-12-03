@@ -20,3 +20,8 @@ keys/
 # Local private backup and pending writes
 *.backup-*
 *.pending
+
+# Personal files, not part of the project
+output/
+tmp/
+Distributed_Database_Handwritten_Answers.pdf

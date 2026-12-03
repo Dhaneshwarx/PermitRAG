@@ -2,9 +2,19 @@
 
 PermitRAG includes a local web interface and a terminal interface. Run commands from the project folder, one at a time. Password prompts must finish before you run the next command.
 
+## Starting an existing four-member workspace
+
+From `C:\Users\Dhanesh\PermitRAG`, run `start-practice.cmd` for the separate permit practice accounts, or `start-company.cmd` for the original company accounts. Stop the current server with Ctrl+C before changing workspaces. Each launcher explicitly selects its workspace before account modules load. The website header and terminal show which workspace is active.
+
+The general command is `python run_web_server.py --workspace "C:\Users\Dhanesh\PermitRAGPractice"`. Use `C:\Users\Dhanesh\PermitRAGPrivate` instead for company data. The launcher requires an explicit argument or `PERMITRAG_WORKSPACE`; it never searches for or merges accounts from another workspace.
+
+Accounts with the same user ID in different workspaces can have different passwords. If all sign-ins fail after clearing `PERMITRAG_WORKSPACE` for tests, restart with the correct launcher. The website now refuses to start when the selected workspace has no active account password files. This check does not verify passwords or change them. A missing signing key is permitted because the first successful login creates it.
+
+For a repeatable check of company answers and document permissions, follow [the 20-question evaluation manual](WORKSPACE_EVALUATION.md). It creates a local report and returns a failure code when any expected answer, refusal, or permission check fails.
+
 ## 1. Requirements
 
-Install Python 3.12, Git, and Ollama. Open the Ollama application before continuing. Qdrant runs inside Python; no separate Qdrant server or Docker installation is needed.
+Install Python 3.12, Git, Node 22+ for interface tests, and Ollama. Open the Ollama application before continuing. Qdrant runs inside Python; no separate Qdrant server or Docker installation is needed. The current [audit and execution guide](audit-2026-11-09/EXECUTION_GUIDE.md) supersedes older historical verification.
 
 ## 2. Get the project
 
@@ -38,7 +48,8 @@ Set-ExecutionPolicy -Scope Process Bypass
 Install dependencies on first setup:
 
 ```powershell
-python -m pip install -r requirements.txt
+python -m pip install --upgrade "pip>=26.2"
+python -m pip install -r requirements.lock
 ```
 
 ## 3. Prepare the local models
@@ -204,7 +215,7 @@ In a private workspace, data/admins.json contains a JSON array of approved admin
 
 Sign in as an administrator and open Manage documents on the question page. Refresh to list documents, select one to edit, or import a permission-tagged Markdown file (maximum 200 KB). Its header doc_id must match the document ID field. Save or delete, then choose Rebuild index. Uploads currently support UTF-8 Markdown with the existing access header; plain .txt, PDF and Word import are not implemented.
 
-After a web document change, all question interfaces refuse retrieval until rebuilding succeeds. This pending state survives a restart. A failed rebuild keeps questions blocked. Deleting all documents and rebuilding clears the collection. Editing files outside this interface still requires explicit ingestion and operational care. The server handles one request at a time; indexing may take several minutes.
+After a web document change, all question interfaces refuse retrieval until rebuilding succeeds. This pending state survives a restart. A failed rebuild keeps questions blocked. Deleting all documents and rebuilding clears all points. Manual file changes invalidate the saved source fingerprint and also require ingestion. An older index without a manifest must be rebuilt before use. The server handles one request at a time; indexing may take several minutes.
 
 Administrator access includes viewing and editing full source documents across departments. Only grant this capability to trusted document administrators. It does not change their question-answering permissions.
 

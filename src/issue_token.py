@@ -76,7 +76,9 @@ def issue_token(user_id, lifetime=DEFAULT_LIFETIME_SECONDS, now=None, key_path=N
         raise RuntimeError("the key could not be read from " + str(key_path))
 
     header = {"alg": "HS256", "typ": "JWT"}
-    payload = {"sub": user_id, "iat": now, "exp": now + lifetime}
+    # Two logins in the same second must not share a token or logout revocation.
+    # This identifier carries no role, department, clearance, or other authority.
+    payload = {"sub": user_id, "iat": now, "exp": now + lifetime, "jti": secrets.token_hex(16)}
     signing_text = (
         authentication.encode_part(json.dumps(header, separators=(",", ":")).encode("utf-8"))
         + "."

@@ -58,10 +58,11 @@ Identity comes only from a valid sign-in token. A name typed on the command line
 
 A token has three parts joined by dots: a header, a payload and a signature. The signature is made with a secret key that only this system holds, so nobody can change a token or make a new one without that key.
 
-The payload carries identity and timing only:
+New payloads carry identity, timing and a non-authoritative session identifier:
 - sub: the user_id of the person.
 - iat: when the token was issued, in whole seconds since 1 January 1970 UTC.
 - exp: when the token stops being valid, in the same unit.
+- jti: a random 128-bit identifier so separate logins do not share logout revocation merely because they occurred in the same second. Legacy tokens without jti remain valid under the existing checks until expiry or revocation.
 
 The payload never carries clearance, department or role. Those still come only from the user record on every request, so changing or removing a user takes effect at once. Any extra claim in a payload is ignored.
 

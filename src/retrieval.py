@@ -6,6 +6,7 @@ from src.config import workspace_path
 from src.ingest import EMBEDDING_MODEL
 from src.section_refs import query_references
 from src.vector_store import COLLECTION_NAME
+from src.index_integrity import require_current_index
 
 MODEL_CLIENT = ollama.Client(host="http://127.0.0.1:11434", timeout=120)
 
@@ -69,6 +70,7 @@ def retrieve(client, user, question, limit=4):
         return []
     if workspace_path("data/index-dirty").exists():
         raise RuntimeError("Document index needs rebuilding.")
+    require_current_index(workspace_path('.'))
     if not isinstance(question, str) or not question.strip() or not 1 <= limit <= 20:
         raise ValueError("Invalid retrieval request.")
     references = query_references(question)

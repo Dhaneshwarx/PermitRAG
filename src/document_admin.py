@@ -5,8 +5,9 @@ from src.config import workspace_path
 from src.document_loader import load_document, split_header_and_body, parse_header_lines, validate_header
 from src.chunker import make_chunks
 from src.ingest import embed_chunks
-from src.vector_store import open_store, rebuild_collection, store_chunks
+from src.vector_store import COLLECTION_NAME, open_store, rebuild_collection, store_chunks
 from src.audit import write_audit_entry
+from src.index_integrity import source_snapshot, publish_snapshot
 
 
 def dirty():
@@ -54,21 +55,25 @@ def change(user_id, action, doc_id, content=None):
 
 
 def reindex(user_id):
+    marker = workspace_path('data/index-dirty')
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.write_text('Rebuild required', encoding='utf-8')
+    write_audit_entry({'status': 'admin_reindex_started', 'user_id': user_id})
+    snapshot = source_snapshot(workspace_path('.'))
     chunks = []
     for path in sorted(workspace_path('data/docs').glob('*.md')):
         chunks.extend(make_chunks(load_document(path)))
     vectors = embed_chunks(chunks) if chunks else []
-    write_audit_entry({'status': 'admin_reindex_started', 'user_id': user_id})
-    marker = workspace_path('data/index-dirty')
-    marker.parent.mkdir(parents=True, exist_ok=True)
-    marker.write_text('Rebuild required', encoding='utf-8')
     client = open_store()
     try:
         rebuild_collection(client)
         if chunks:
             store_chunks(client, chunks, vectors)
+        if client.count(collection_name=COLLECTION_NAME, exact=True).count != len(chunks):
+            raise RuntimeError('Stored chunk count differs from the prepared index.')
     finally:
         client.close()
     write_audit_entry({'status': 'admin_reindex_completed', 'user_id': user_id, 'chunks': len(chunks)})
+    publish_snapshot(workspace_path('.'), snapshot)
     marker.unlink(missing_ok=True)
     return len(chunks)

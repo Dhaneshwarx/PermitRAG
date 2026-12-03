@@ -1,6 +1,8 @@
 """Loopback-only browser interface. Run: python -m src.web_server."""
 import json
 import os
+import sys
+from html import escape
 import time
 from collections import deque
 from http.cookies import SimpleCookie
@@ -20,6 +22,7 @@ from src.issue_token import issue_token
 from src.audit import write_audit_entry, log_auth_failure
 from src.answering import answer_question, REFUSAL
 from src.vector_store import open_store
+from src.web_startup import validate_web_workspace
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -102,7 +105,11 @@ class Handler(BaseHTTPRequestHandler):
         if self.path not in assets:
             return self.reply(404, {'error': 'Not found.'})
         name, kind = assets[self.path]
-        self.reply(200, (ROOT / 'web' / name).read_bytes(), kind=kind)
+        content = (ROOT / 'web' / name).read_bytes()
+        if self.path == '/':
+            label = escape(workspace_path('.').resolve().name)
+            content = content.replace(b'__PERMITRAG_WORKSPACE__', label.encode('utf-8'))
+        self.reply(200, content, kind=kind)
 
     def do_POST(self):
         origin = 'http://127.0.0.1:' + str(self.server.server_port)
@@ -185,18 +192,33 @@ class Handler(BaseHTTPRequestHandler):
                 result = answer_question(client, user, composed_question, user_id=user['user_id'])
             finally:
                 client.close()
+            if result['status'].startswith('error'):
+                return self.reply(503, {'error': 'The document service is unavailable. Ask your administrator to check the workspace and local models.'})
             self.reply(200, {'answer': result['answer'], 'sources': result['sources']})
-        except Exception:
+        except Exception as error:
             try:
-                write_audit_entry({'status': 'error', 'channel': 'web'})
+                write_audit_entry({'status': 'error', 'channel': 'web', 'error_type': type(error).__name__})
             except Exception:
                 pass
             self.reply(503, {'error': REFUSAL if self.path == '/api/ask' else 'Unable to complete the operation. Please try again.'})
 
 
 def main():
+    try:
+        details = validate_web_workspace()
+    except (ValueError, OSError) as error:
+        print('Website not started: ' + str(error), file=sys.stderr)
+        print('Use start-practice.cmd or start-company.cmd, or pass your absolute workspace to run_web_server.py --workspace.', file=sys.stderr)
+        return 1
     os.chdir(ROOT)
-    server = HTTPServer(('127.0.0.1', 8000), Handler)
+    try:
+        server = HTTPServer(('127.0.0.1', 8000), Handler)
+    except OSError:
+        print('Website not started: port 8000 is unavailable. Stop the other PermitRAG server and retry.', file=sys.stderr)
+        return 1
+    print('Workspace: ' + details['workspace'], flush=True)
+    print('Active accounts with password files: ' + str(details['password_accounts']) +
+          ' of ' + str(details['active_users']), flush=True)
     print('PermitRAG is running at http://127.0.0.1:8000 (Ctrl+C to stop)', flush=True)
     try:
         server.serve_forever()
@@ -204,7 +226,8 @@ def main():
         pass
     finally:
         server.server_close()
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

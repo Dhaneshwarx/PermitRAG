@@ -37,7 +37,25 @@ class DocumentAdminTests(unittest.TestCase):
         admin.change('owner','save','policy',TEXT)
         admin.change('owner','delete','policy')
         with patch.object(admin,'open_store') as store,patch.object(admin,'rebuild_collection') as rebuild:
+            store.return_value.count.return_value.count = 0
             self.assertEqual(admin.reindex('owner'),0)
             rebuild.assert_called_once_with(store.return_value)
             store.return_value.close.assert_called_once()
         self.assertFalse(admin.dirty())
+
+    def test_rebuild_failure_marks_previously_clean_workspace(self):
+        admin.change('owner', 'save', 'policy', TEXT)
+        (self.root / 'data/index-dirty').unlink()
+        with patch.object(admin, 'embed_chunks', side_effect=RuntimeError('offline')):
+            with self.assertRaises(RuntimeError):
+                admin.reindex('owner')
+        self.assertTrue(admin.dirty())
+
+    def test_partial_store_cannot_report_success(self):
+        admin.change('owner', 'save', 'policy', TEXT)
+        with patch.object(admin, 'embed_chunks', return_value=[[0.0] * 1024]), patch.object(admin, 'open_store') as store, patch.object(admin, 'rebuild_collection'), patch.object(admin, 'store_chunks'):
+            store.return_value.count.return_value.count = 0
+            with self.assertRaisesRegex(RuntimeError, 'Stored chunk count'):
+                admin.reindex('owner')
+        self.assertTrue(admin.dirty())
+        self.assertFalse((self.root / 'data/index-manifest.json').exists())

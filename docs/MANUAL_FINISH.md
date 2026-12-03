@@ -1,5 +1,7 @@
 # PermitRAG: complete manual build and learning guide
 
+Historical guide for 2 November 2026. Use the [9 November audit and execution guide](audit-2026-11-09/EXECUTION_GUIDE.md) for the current code, source fingerprints, recovery commands, test results and remaining release gates.
+
 Prepared 2 November 2026. Read this file first. The included PermitRAG folder is a complete source copy with the stricter changes applied. Nothing in this package has been installed over your running application.
 
 ## What you are building

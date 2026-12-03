@@ -1,5 +1,7 @@
 # Verification: 30 October 2026
 
+Historical results only. The [9 November audit](audit-2026-11-09/AUDIT.md) contains current measurements, including unresolved intermittent model failures.
+
 Environment: existing Windows checkout, Python virtual environment, local Ollama models and previously ingested Qdrant collection. This is not a clean-machine installation test.
 
 Live checks passed:

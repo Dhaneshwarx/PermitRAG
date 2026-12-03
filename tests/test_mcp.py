@@ -740,6 +740,9 @@ def the_real_pipeline_sits_behind_the_door(lab):
     # Only the store, the embedding and the model are fakes, as in tests/test_signin.py.
     calls = []
     scripted = {"reply": '{"source_ids":[1]}'}
+    from src.index_integrity import source_snapshot, publish_snapshot
+    (lab.folder / 'data/docs').mkdir(parents=True, exist_ok=True)
+    publish_snapshot(lab.folder, source_snapshot(lab.folder))
 
     class Store:
         def query_points(self, **arguments):
@@ -769,7 +772,7 @@ def the_real_pipeline_sits_behind_the_door(lab):
 
     def ask_door(token, question, audit_path=None):
         del calls[:]
-        with mock.patch.object(retrieval.MODEL_CLIENT, "embed", fake_embed), mock.patch.object(answering.MODEL_CLIENT, "chat", fake_chat):
+        with mock.patch.object(retrieval, 'workspace_path', side_effect=lambda p: lab.folder / p), mock.patch.object(retrieval.MODEL_CLIENT, "embed", fake_embed), mock.patch.object(answering.MODEL_CLIENT, "chat", fake_chat):
             result = lab.run([INITIALIZE_LINE, ask_line(question, 2)], token=token, store=fake_open_store, audit_path=audit_path)
         assert result.problems == [], result.problems
         return result

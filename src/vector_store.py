@@ -13,11 +13,19 @@ def open_store():
 
 
 def rebuild_collection(client):
-    # Always rebuild from scratch. If we only added chunks, a document whose
-    # clearance changed (or that was deleted) would leave stale chunks with OLD
-    # access fields behind, and stale permissions are an authorization bug.
+    # Remove every old point, including old permissions. Keep the collection
+    # open: qdrant-client 1.19.1 local delete_collection does not explicitly close
+    # its SQLite handle before deleting its directory, which fails on Windows.
     if client.collection_exists(COLLECTION_NAME):
-        client.delete_collection(COLLECTION_NAME)
+        vector_config = client.get_collection(COLLECTION_NAME).config.params.vectors
+        if (not isinstance(vector_config, models.VectorParams) or
+                vector_config.size != VECTOR_SIZE or vector_config.distance != models.Distance.COSINE):
+            raise ValueError('Existing index has incompatible vector settings. Use a new workspace index.')
+        client.delete(collection_name=COLLECTION_NAME,
+                      points_selector=models.FilterSelector(filter=models.Filter()), wait=True)
+        if client.count(collection_name=COLLECTION_NAME, exact=True).count != 0:
+            raise RuntimeError('Old index points were not completely removed.')
+        return
 
     client.create_collection(
         collection_name=COLLECTION_NAME,

@@ -6,6 +6,7 @@ from src.chunker import make_chunks
 from src.document_loader import load_all_documents
 from src.vector_store import COLLECTION_NAME, VECTOR_SIZE, open_store, rebuild_collection, store_chunks
 from src.config import workspace_path
+from src.index_integrity import source_snapshot, publish_snapshot
 
 EMBEDDING_MODEL = "bge-m3"
 DOCS_FOLDER = workspace_path("data/docs")
@@ -41,6 +42,7 @@ def main():
         marker.write_text("Rebuild required", encoding="utf-8")
         if not DOCS_FOLDER.is_dir():
             raise ValueError("Document folder does not exist.")
+        snapshot = source_snapshot(workspace_path('.'))
         accepted, rejected = load_all_documents(DOCS_FOLDER)
         print(len(accepted), "documents accepted,", len(rejected), "rejected")
         if rejected:
@@ -58,6 +60,7 @@ def main():
             raise RuntimeError("Stored chunk count differs from the prepared index.")
         client.close()
         client = None
+        publish_snapshot(workspace_path('.'), snapshot)
         marker.unlink()
         print(stored, "chunks stored in", COLLECTION_NAME)
         return 0

@@ -126,8 +126,11 @@ class ExactRetrievalTests(unittest.TestCase):
         ])
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        marker = Path(self.temp.name) / "index-dirty"
-        local = patch.object(retrieval, "workspace_path", return_value=marker)
+        root = Path(self.temp.name)
+        (root / 'data/docs').mkdir(parents=True)
+        from src.index_integrity import source_snapshot, publish_snapshot
+        publish_snapshot(root, source_snapshot(root))
+        local = patch.object(retrieval, "workspace_path", side_effect=lambda p: root / p)
         local.start()
         self.addCleanup(local.stop)
 

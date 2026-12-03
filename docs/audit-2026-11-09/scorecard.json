@@ -1,0 +1,546 @@
+{
+  "date": "2026-11-09",
+  "basis": "Equal-weight binary acceptance gates. Exact only within this declared rubric, not an objective fraction of all possible software work. Unverified gates count as open.",
+  "criteria": [
+    {
+      "id": "L01",
+      "scope": "local",
+      "group": "Identity",
+      "requirement": "Password setup and authenticated login",
+      "before": true,
+      "done": true,
+      "evidence": "tests.test_password_login; live HTTP login"
+    },
+    {
+      "id": "L02",
+      "scope": "local",
+      "group": "Identity",
+      "requirement": "Administrator password reset",
+      "before": true,
+      "done": true,
+      "evidence": "tests.test_reset_password; live account lifecycle"
+    },
+    {
+      "id": "L03",
+      "scope": "local",
+      "group": "Identity",
+      "requirement": "Identity and permissions come from server records",
+      "before": true,
+      "done": true,
+      "evidence": "tests.test_signin; tests.test_web"
+    },
+    {
+      "id": "L04",
+      "scope": "local",
+      "group": "Identity",
+      "requirement": "Expiry, logout and account revocation",
+      "before": true,
+      "done": true,
+      "evidence": "tests.test_auth; tests.test_user_admin; live HTTP lifecycle"
+    },
+    {
+      "id": "L05",
+      "scope": "local",
+      "group": "Identity",
+      "requirement": "Independent tokens for same-second logins",
+      "before": false,
+      "done": true,
+      "evidence": "tests.test_token_uniqueness; random jti added"
+    },
+    {
+      "id": "L06",
+      "scope": "local",
+      "group": "Identity",
+      "requirement": "Create, update and disable accounts",
+      "before": true,
+      "done": true,
+      "evidence": "tests.test_user_admin; live HTTP lifecycle"
+    },
+    {
+      "id": "L07",
+      "scope": "local",
+      "group": "Identity",
+      "requirement": "Administrator operations have separate access control",
+      "before": true,
+      "done": true,
+      "evidence": "tests.test_web; tests.test_user_admin; live intern denials"
+    },
+    {
+      "id": "L08",
+      "scope": "local",
+      "group": "Identity",
+      "requirement": "Malformed credentials and identity inputs fail closed",
+      "before": true,
+      "done": true,
+      "evidence": "password, token and MCP adversarial suites"
+    },
+    {
+      "id": "L09",
+      "scope": "local",
+      "group": "Documents",
+      "requirement": "Strict permission headers and path validation",
+      "before": true,
+      "done": true,
+      "evidence": "tests.test_loader_refusals; tests.test_document_admin"
+    },
+    {
+      "id": "L10",
+      "scope": "local",
+      "group": "Documents",
+      "requirement": "Markdown upload, edit and delete interface",
+      "before": true,
+      "done": true,
+      "evidence": "web/app.js; live HTTP document lifecycle"
+    },
+    {
+      "id": "L11",
+      "scope": "local",
+      "group": "Documents",
+      "requirement": "Bounded intact section/table chunks",
+      "before": true,
+      "done": true,
+      "evidence": "tests.test_strict_evidence"
+    },
+    {
+      "id": "L12",
+      "scope": "local",
+      "group": "Documents",
+      "requirement": "Exact section identifier retrieval",
+      "before": true,
+      "done": true,
+      "evidence": "tests.test_strict_evidence"
+    },
+    {
+      "id": "L13",
+      "scope": "local",
+      "group": "Documents",
+      "requirement": "Failed rebuild blocks questions from its start",
+      "before": false,
+      "done": true,
+      "evidence": "tests.test_document_admin: previously clean rebuild failure"
+    },
+    {
+      "id": "L14",
+      "scope": "local",
+      "group": "Documents",
+      "requirement": "Stored count verified before publishing index",
+      "before": false,
+      "done": true,
+      "evidence": "tests.test_document_admin: partial store; src/ingest.py"
+    },
+    {
+      "id": "L15",
+      "scope": "local",
+      "group": "Documents",
+      "requirement": "Manual source changes invalidate the index",
+      "before": false,
+      "done": true,
+      "evidence": "tests.test_index_integrity; private workspace manifests regenerated"
+    },
+    {
+      "id": "L16",
+      "scope": "local",
+      "group": "Documents",
+      "requirement": "Repeated Windows disk rebuild and deletion works",
+      "before": false,
+      "done": true,
+      "evidence": "tests.test_vector_rebuild; live HTTP delete and rebuild"
+    },
+    {
+      "id": "L17",
+      "scope": "local",
+      "group": "RAG",
+      "requirement": "Permissions filter vector search before evidence selection",
+      "before": true,
+      "done": true,
+      "evidence": "60-pair access matrix; live role checks"
+    },
+    {
+      "id": "L18",
+      "scope": "local",
+      "group": "RAG",
+      "requirement": "Independent authorization check on every retrieved payload",
+      "before": true,
+      "done": true,
+      "evidence": "retrieval.checked_chunk; authorization.can_read"
+    },
+    {
+      "id": "L19",
+      "scope": "local",
+      "group": "RAG",
+      "requirement": "Model output schema and source IDs validated",
+      "before": true,
+      "done": true,
+      "evidence": "tests.test_strict_evidence; tests.test_selection_retry"
+    },
+    {
+      "id": "L20",
+      "scope": "local",
+      "group": "RAG",
+      "requirement": "Deterministic citations and intact source excerpts",
+      "before": true,
+      "done": true,
+      "evidence": "answering.render_selection; live source assertions"
+    },
+    {
+      "id": "L21",
+      "scope": "local",
+      "group": "RAG",
+      "requirement": "Missing and unauthorized questions safely refused",
+      "before": true,
+      "done": true,
+      "evidence": "8/8 refusal cases in latest company evaluation"
+    },
+    {
+      "id": "L22",
+      "scope": "local",
+      "group": "RAG",
+      "requirement": "Bounded follow-up context without permission escalation",
+      "before": true,
+      "done": true,
+      "evidence": "tests.test_conversation; 4/4 live follow-ups"
+    },
+    {
+      "id": "L23",
+      "scope": "local",
+      "group": "RAG",
+      "requirement": "Repeated live answer suite passes without backend errors",
+      "before": false,
+      "done": false,
+      "evidence": "Latest run 19/20: A04 Ollama ResponseError; a previous run passed 20/20"
+    },
+    {
+      "id": "L24",
+      "scope": "local",
+      "group": "RAG",
+      "requirement": "Independent held-out, ambiguous and conflicting-source evaluation",
+      "before": false,
+      "done": false,
+      "evidence": "Current company answer key is 20 synthetic development cases"
+    },
+    {
+      "id": "L25",
+      "scope": "local",
+      "group": "Interface",
+      "requirement": "Login and role-specific question interface implemented",
+      "before": true,
+      "done": true,
+      "evidence": "web/index.html; web/app.js; web markup tests"
+    },
+    {
+      "id": "L26",
+      "scope": "local",
+      "group": "Interface",
+      "requirement": "Administrator account/document controls connected",
+      "before": true,
+      "done": true,
+      "evidence": "web/app.js; real HTTP administrator lifecycle"
+    },
+    {
+      "id": "L27",
+      "scope": "local",
+      "group": "Interface",
+      "requirement": "Account switch clears history and stale responses",
+      "before": true,
+      "done": true,
+      "evidence": "7 JavaScript conversation behavior checks"
+    },
+    {
+      "id": "L28",
+      "scope": "local",
+      "group": "Interface",
+      "requirement": "Service failure distinguished from missing information",
+      "before": false,
+      "done": true,
+      "evidence": "tests.test_web backend failure returns 503"
+    },
+    {
+      "id": "L29",
+      "scope": "local",
+      "group": "Interface",
+      "requirement": "Current complete browser, keyboard and responsive acceptance",
+      "before": false,
+      "done": false,
+      "evidence": "HTTP and JavaScript harness verified; current real browser walkthrough not completed"
+    },
+    {
+      "id": "L30",
+      "scope": "local",
+      "group": "Interface",
+      "requirement": "JavaScript tests included in standard runner and CI",
+      "before": false,
+      "done": true,
+      "evidence": "tests/run_all.py; .github/workflows/tests.yml; Node checks passed locally"
+    },
+    {
+      "id": "L31",
+      "scope": "local",
+      "group": "Interface",
+      "requirement": "Explicit workspace startup prevents wrong account selection",
+      "before": true,
+      "done": true,
+      "evidence": "tests.test_web_startup; company HTTP 200 and workspace label"
+    },
+    {
+      "id": "L32",
+      "scope": "local",
+      "group": "Interface",
+      "requirement": "CLI and MCP authentication/protocol regression suites pass",
+      "before": true,
+      "done": true,
+      "evidence": "tests.test_signin; test_mcp; 130 planted MCP mistakes caught"
+    },
+    {
+      "id": "L33",
+      "scope": "local",
+      "group": "Operations",
+      "requirement": "Usable workspace/model diagnostics",
+      "before": false,
+      "done": true,
+      "evidence": "src.doctor; company-health.json all four checks passed"
+    },
+    {
+      "id": "L34",
+      "scope": "local",
+      "group": "Operations",
+      "requirement": "Source and credential backup/restore tested",
+      "before": false,
+      "done": true,
+      "evidence": "tests.test_backup_workspace; two private pre-migration backups created"
+    },
+    {
+      "id": "L35",
+      "scope": "local",
+      "group": "Operations",
+      "requirement": "Installed packages have no matching known OSV advisories",
+      "before": false,
+      "done": true,
+      "evidence": "23 packages rescanned; zero affected packages after pip/certifi updates"
+    },
+    {
+      "id": "L36",
+      "scope": "local",
+      "group": "Operations",
+      "requirement": "Reproducible dependency version snapshot",
+      "before": false,
+      "done": true,
+      "evidence": "requirements.lock; 22 pins and Windows marker; fresh-machine check is L39"
+    },
+    {
+      "id": "L37",
+      "scope": "local",
+      "group": "Operations",
+      "requirement": "Current architecture, scope and finish guide documented",
+      "before": false,
+      "done": true,
+      "evidence": "README.md; audit report and execution guide; complete code bundle"
+    },
+    {
+      "id": "L38",
+      "scope": "local",
+      "group": "Operations",
+      "requirement": "Company documents agree with the four active roles",
+      "before": false,
+      "done": false,
+      "evidence": "Older private staffing names and placeholder notes remain; proposed 24-file pack prepared"
+    },
+    {
+      "id": "L39",
+      "scope": "local",
+      "group": "Operations",
+      "requirement": "Fresh-machine install and recovery acceptance recorded",
+      "before": false,
+      "done": false,
+      "evidence": "Current-machine tests passed; clean independent installation still required"
+    },
+    {
+      "id": "L40",
+      "scope": "local",
+      "group": "Operations",
+      "requirement": "Audited release published with green CI for that commit",
+      "before": false,
+      "done": false,
+      "evidence": "Remote main is c41ca22; audited changes remain local and uncommitted"
+    },
+    {
+      "id": "P01",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Production web server with bounded requests and worker lifecycle",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P02",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "HTTPS, deployment host/origin checks and Secure session cookies",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P03",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Production identity or strong passwords with MFA and reauthentication",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P04",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Account recovery and credential rotation procedures",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P05",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Transactional shared identity/session storage and migrations",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P06",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Per-account abuse controls that survive restarts",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P07",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Concurrent private Qdrant server with authenticated service access",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P08",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Isolated indexing jobs, versioned index publication and rollback",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P09",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Inference capacity, resource budgets, queue limits and timeout tests",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P10",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Deployment liveness/readiness endpoints and dependency failure behavior",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P11",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Non-root container images with reproducible build and health checks",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P12",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Secrets management, storage permissions and encryption at rest",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P13",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Approved PII handling, minimization/redaction and privacy tests",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P14",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Central audit retention, rotation and tamper-evidence controls",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P15",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Continuous dependency, secret and image scanning with update ownership",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P16",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Metrics, alerts, operational owners and incident response",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P17",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Automated encrypted backups and target-environment restore drill",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P18",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Target concurrency/load test with an agreed latency/error budget",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P19",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "Target-host release rollback and migration rehearsal",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    },
+    {
+      "id": "P20",
+      "scope": "production",
+      "group": "Deployment",
+      "requirement": "External deployed authentication, authorization and browser acceptance",
+      "before": false,
+      "done": false,
+      "evidence": "Not implemented and verified in a deployed environment."
+    }
+  ]
+}

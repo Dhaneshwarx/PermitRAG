@@ -1,3 +1,4 @@
 grpcio==1.84.0
 ollama==0.6.3
 qdrant-client==1.19.1
+certifi==2026.10.18

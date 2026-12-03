@@ -2,6 +2,7 @@ import http.client
 import json
 import threading
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from http.server import HTTPServer
 from src import web_server as web
@@ -40,6 +41,13 @@ class WebTests(unittest.TestCase):
         self.assertEqual(self.request('/')[0], 200)
         self.assertEqual(self.request('/../keys/token_key.txt')[0], 404)
 
+    def test_workspace_label_is_visible_and_escaped(self):
+        with patch.object(web, 'workspace_path', return_value=Path.cwd() / 'Practice & Team'):
+            status, _, body = self.request('/')
+        self.assertEqual(status, 200)
+        self.assertIn(b'Practice &amp; Team', body)
+        self.assertNotIn(b'__PERMITRAG_WORKSPACE__', body)
+
     def test_origin_required(self):
         self.assertEqual(self.request('/api/login', {}, origin=False)[0], 403)
 
@@ -68,6 +76,13 @@ class WebTests(unittest.TestCase):
             self.assertEqual(status, 200)
             self.assertEqual(json.loads(body), {'answer':'Answer', 'sources':['doc']})
             store.return_value.close.assert_called_once()
+
+    def test_backend_error_is_not_reported_as_missing_information(self):
+        with patch.object(web.Handler, 'user', return_value={'user_id': 'demo'}), patch.object(web, 'open_store'), patch.object(web, 'answer_question', return_value={'answer': web.REFUSAL, 'sources': [], 'status': 'error: TimeoutError'}):
+            status, _, body = self.request('/api/ask', {'question': 'q'})
+        self.assertEqual(status, 503)
+        self.assertIn('unavailable', json.loads(body)['error'])
+        self.assertNotIn('TimeoutError', body.decode())
 
     def test_rate_limit_and_logout(self):
         with patch.object(web, 'load_users', return_value=({}, [])), patch.object(web, 'log_auth_failure'):
@@ -107,7 +122,7 @@ class WebTests(unittest.TestCase):
 
     def test_empty_follow_up_history_keeps_the_original_question(self):
         user = {'user_id': 'Kavin'}
-        with patch.object(web.Handler, 'user', return_value=user), patch.object(web.document_admin, 'dirty', return_value=False), patch.object(web, 'open_store') as store, patch.object(web, 'answer_question', return_value={'answer': 'Answer', 'sources': []}) as answer:
+        with patch.object(web.Handler, 'user', return_value=user), patch.object(web.document_admin, 'dirty', return_value=False), patch.object(web, 'open_store') as store, patch.object(web, 'answer_question', return_value={'answer': 'Answer', 'sources': [], 'status': 'answered'}) as answer:
             self.assertEqual(self.request('/api/ask', {'question': 'Hello', 'history': [], 'history_user_id': 'Kavin'})[0], 200)
             answer.assert_called_once_with(store.return_value, user, 'Hello', user_id='Kavin')
 

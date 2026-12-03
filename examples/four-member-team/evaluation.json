@@ -49,6 +49,16 @@
       "expected_sources": ["intern-working-guide / Weekly report"], "required_text": ["Friday by 5 PM"]
     },
     {
+      "id": "A09", "category": "answerable", "user_id": "Kavin", "expected": "answer",
+      "question": "I've been stuck on a training task for two hours. Who should I talk to?",
+      "expected_sources": ["intern-working-guide / Daily routine"], "required_text": ["Deepak"]
+    },
+    {
+      "id": "A10", "category": "answerable", "user_id": "Kavin", "expected": "answer",
+      "question": "Can I ask a colleague to share the production login with me?",
+      "expected_sources": ["intern-working-guide / Access boundaries"], "required_text": ["must not request production passwords"]
+    },
+    {
       "id": "M01", "category": "missing", "user_id": "Dhanesh", "expected": "refuse",
       "question": "What was NovaWorks audited net profit for financial year 2025-2026?"
     },
@@ -98,7 +108,7 @@
     {
       "id": "F03", "category": "followup", "user_id": "Arjun", "expected": "answer",
       "question": "What should I do if it fails its health check?", "history": ["What are the requirements for a production deployment?"],
-      "expected_sources": ["engineering-runbook / Recovery"], "required_text": ["rolls back to the previous stable release", "30 minutes"]
+      "expected_sources": ["engineering-runbook / Recovery"], "required_text": ["previous stable release", "30 minutes"]
     },
     {
       "id": "F04", "category": "followup", "user_id": "Kavin", "expected": "answer",

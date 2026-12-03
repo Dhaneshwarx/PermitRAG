@@ -26,6 +26,7 @@ def main():
     commands[0].append('tests.test_selection_retry')
     commands[0].append('tests.test_vector_rebuild')
     commands[0].append('tests.test_stop_background_server')
+    commands[0].append('tests.test_compose_verify')
     commands += [[sys.executable, '-m', 'tests.' + name]
                  for name in OFFLINE + (LIVE if args.live else ())]
     failed = []

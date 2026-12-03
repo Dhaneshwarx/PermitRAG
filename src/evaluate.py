@@ -152,12 +152,13 @@ def grade_case(case, result, chunks, user, corpus, can_read, refusal):
         if normalize(term) in normalize(result["answer"] + " " + " ".join(selected)):
             failures.append("Forbidden text appeared in the answer.")
     return {"passed": not failures, "failures": failures, "expected_source_retrieved": source_hit,
-            "permission_violations": permission_violations, "retrieved_sources": retrieved_sources}
-
+            "permission_violations": permission_violations, "retrieved_sources": retrieved_sources,
+            "answer_words": len(result["answer"].split())}
 
 def summarize(rows):
     latencies = sorted(row["seconds"] for row in rows)
     answer_rows = [r for r in rows if r["expected"] == "answer"]
+    answered = [r for r in rows if r["status"] == "answered"]
     return {
         "passed": sum(r["passed"] for r in rows), "total": len(rows),
         "categories": {category: {"passed": sum(r["passed"] for r in rows if r["category"] == category),
@@ -165,6 +166,7 @@ def summarize(rows):
                        for category in sorted({r["category"] for r in rows})},
         "expected_source_retrieved": sum(r["expected_source_retrieved"] for r in answer_rows),
         "answerable_total": len(answer_rows),
+        "average_answer_words": round(statistics.mean(r["answer_words"] for r in answered), 1) if answered else 0,
         "pipeline_errors": sum(r["status"].startswith("error") for r in rows),
         "unauthorized_passages": sum(len(r["permission_violations"]) for r in rows),
         "median_seconds": round(statistics.median(latencies), 3),
@@ -187,7 +189,8 @@ def write_report(folder, report):
              f"Passed: **{metrics['passed']}/{metrics['total']}**. Pipeline errors: {metrics['pipeline_errors']}. "
              f"Unauthorized retrieved passages: {metrics['unauthorized_passages']}.", "",
              f"Expected source retrieved: {metrics['expected_source_retrieved']}/{metrics['answerable_total']}. "
-             f"Median: {metrics['median_seconds']:.2f}s; p95: {metrics['p95_seconds']:.2f}s.", "",
+             f"Median: {metrics['median_seconds']:.2f}s; p95: {metrics['p95_seconds']:.2f}s. "
+             f"Average answer length: {metrics['average_answer_words']} words.", "",
              "| Case | Account | Category | Result | Seconds |", "| --- | --- | --- | --- | ---: |"]
     for row in report["cases"]:
         lines.append(f"| {row['id']} | {row['user_id']} | {row['category']} | "

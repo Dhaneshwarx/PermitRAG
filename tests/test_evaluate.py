@@ -95,12 +95,12 @@ class EvaluationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Duplicate case"):
                 load_dataset(path)
 
-    def test_company_dataset_contains_twenty_cases(self):
+    def test_company_dataset_contains_twenty_two_cases(self):
         path = Path(__file__).resolve().parent.parent / "examples/four-member-team/evaluation.json"
         data = load_dataset(path)
         counts = {c: sum(row["category"] == c for row in data["cases"])
                   for c in ("answerable", "missing", "unauthorized", "followup")}
-        self.assertEqual(counts, {"answerable": 8, "missing": 4, "unauthorized": 4, "followup": 4})
+        self.assertEqual(counts, {"answerable": 10, "missing": 4, "unauthorized": 4, "followup": 4})
 
     def test_reports_preserve_failures_and_cannot_overwrite(self):
         row = {**CASE, **RESULT, **self.grade(), "seconds": 1.0}

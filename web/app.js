@@ -89,7 +89,7 @@ $('ask-form').addEventListener('submit', async event => {
     answer.className = 'message answer'; answer.textContent = result.answer;
     if (result.sources.length) {
       const sources = document.createElement('span');
-      sources.className = 'sources'; sources.textContent = 'Sources: ' + result.sources.join(' · ');
+      sources.className = 'sources'; sources.textContent = 'Sources: ' + result.sources.map((source, i) => '[' + (i + 1) + '] ' + source).join(' · ');
       answer.append(sources);
     }
     $('messages').append(prompt, answer);

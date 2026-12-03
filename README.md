@@ -11,7 +11,7 @@ A local, permission-aware document question-answering application built with Pyt
 - Explicit company-wide CEO document access and a separate administrator allowlist.
 - Account creation, access changes, password reset, disable, and document administration.
 - Reviewed Markdown, bounded whole-section chunks, exact section lookup and dense vector retrieval.
-- Model selection of source IDs; validated Python rendering of intact source excerpts and citations.
+- Model selection of source IDs, then short model-written answers with per-sentence citations. Code rejects any sentence whose names, numbers or citations are not in its cited source, and falls back to intact source excerpts.
 - Three-question follow-up context with account binding and stale-response protection.
 - Source fingerprints, verified index rebuilds, diagnostics, evaluation and backup/restore tools.
 - Browser, CLI and MCP entry points; security, protocol, UI-behavior and live HTTP tests.

@@ -149,6 +149,16 @@ def check_facts(text, cited_text):
             raise ValueError("Name not in its cited source: " + word)
 
 
+CONDITION_WORDS = {"not", "no", "never", "only", "unless", "except", "if", "after", "before",
+                   "must", "required", "requires"}
+
+
+def fact_tokens(text):
+    """The numbers and capitalised names in a sentence (first word skipped)."""
+    words = re.findall(r"[A-Za-z]+", text)[1:]
+    return set(re.findall(r"\d+", text)) | {word for word in words if word[0].isupper()}
+
+
 def verify_composed(raw, chunks, selected_ids):
     """Accept the model's sentences only if every citation and fact checks out."""
     if not isinstance(raw, str) or len(raw) > 2000:
@@ -159,7 +169,7 @@ def verify_composed(raw, chunks, selected_ids):
     sentences = data["sentences"]
     if not isinstance(sentences, list) or not 1 <= len(sentences) <= 3:
         raise ValueError("A composed answer needs one to three sentences.")
-    order, parts = [], []
+    order, parts, seen_facts = [], [], set()
     for sentence in sentences:
         if not isinstance(sentence, dict) or set(sentence) != {"text", "source_ids"}:
             raise ValueError("Invalid sentence.")
@@ -169,6 +179,10 @@ def verify_composed(raw, chunks, selected_ids):
         if not isinstance(ids, list) or not ids or any(type(n) is not int or n not in selected_ids for n in ids):
             raise ValueError("A sentence cites a source that was not selected.")
         check_facts(text, " ".join(chunks[n - 1]["text"] for n in ids))
+        facts = fact_tokens(text)
+        if parts and facts and facts <= seen_facts and not CONDITION_WORDS & set(re.findall(r"[a-z]+", text.lower())):
+            continue  # Only repeats facts from an earlier sentence, often from a second source: skip it.
+        seen_facts |= facts
         for n in ids:
             if n not in order:
                 order.append(n)

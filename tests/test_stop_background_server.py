@@ -36,7 +36,8 @@ class StopBackgroundServerTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="permitrag-stop-")
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        # Full path: GitHub's Windows TEMP uses a short 8.3 name (RUNNER~1) that PowerShell expands.
+        self.root = Path(temporary.name).resolve()
         (self.root / "tools").mkdir()
         (self.root / "logs").mkdir()
         self.script = self.root / "tools/stop_background_server.ps1"

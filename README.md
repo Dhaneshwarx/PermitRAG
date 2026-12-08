@@ -22,6 +22,25 @@ Python 3.12, plain HTML/CSS/JavaScript, Qdrant local storage, Ollama bge-m3 embe
 
 This is a loopback-only, serialized application, not a production hosting server. It accepts Markdown, not PDFs/OCR. It does not implement legal applicability reasoning, general PII redaction, public registration or persistent chat history. Source excerpts can still be irrelevant, outdated or contradictory; no zero-hallucination guarantee is made.
 
+## Quick start (new computer)
+
+Needs Windows, Python 3.12, Git and Ollama. Open the Ollama app first.
+
+```powershell
+git clone https://github.com/Dhaneshwarx/PermitRAG.git
+cd PermitRAG
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.lock
+ollama pull bge-m3
+ollama pull qwen3.5:4b
+python -m src.ingest
+python -m src.setup_password Premkumar
+python -m src.web_server
+```
+
+Open http://127.0.0.1:8000 and sign in as `Premkumar`. This uses the sample documents in `data/`. Private company workspaces and passwords are never stored in Git. Full guide: [docs/RUNNING.md](docs/RUNNING.md).
+
 ## Start an existing company workspace
 
 ```powershell

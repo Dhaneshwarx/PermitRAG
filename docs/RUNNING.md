@@ -21,8 +21,8 @@ Install Python 3.12, Git, Node 22+ for interface tests, and Ollama. Open the Oll
 For a new installation:
 
 ```powershell
-git clone https://github.com/Dhaneshwarx/RAGpermit.git
-cd RAGpermit
+git clone https://github.com/Dhaneshwarx/PermitRAG.git
+cd PermitRAG
 python -m venv .venv
 ```
 
